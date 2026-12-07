@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#040a14">
+<title>CodexBug</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#040a14;--card:rgba(8,20,38,.92);--border:rgba(35,70,120,.6);--text:#e0e6ed;--muted:#6a8aae;--accent:#00ff88;--accent2:#00cc66;--red:#ef4444;--orange:#ff9800;--font:'Segoe UI',Tahoma,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;outline:none}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-weight:700;font-size:14px;height:100vh;width:100vw;overflow:hidden}
+.app{width:100%;height:100vh;display:flex;flex-direction:column;max-width:420px;margin:0 auto;position:relative;overflow:hidden}
+.bg{position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(0,255,136,.08),transparent 50%),radial-gradient(circle at 80% 80%,rgba(0,200,255,.08),transparent 50%),#040a14;z-index:0}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,136,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.04) 1px,transparent 1px);background-size:40px 40px;z-index:1}
+
+.top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:2px solid var(--border);background:rgba(8,20,38,.75);backdrop-filter:blur(14px)}
+.top h1{font-size:18px;color:var(--accent);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,136,.6)}
+.top .status{font-size:10px;color:var(--accent);display:flex;align-items:center;gap:6px;background:rgba(0,255,136,.1);padding:5px 12px;border-radius:20px;border:1px solid rgba(0,255,136,.4)}
+.top .status::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;box-shadow:0 0 6px var(--accent);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+
+.main{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px;padding-bottom:100px}
+.main::-webkit-scrollbar{width:0}
+
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 0 24px rgba(0,255,136,.08)}
+
+.hero{text-align:center;padding:20px 0}
+.hero h2{font-size:38px;color:#fff;letter-spacing:4px;text-shadow:0 0 20px rgba(0,255,136,.7),0 0 40px rgba(0,255,136,.4);margin-bottom:8px;font-style:italic}
+.hero p{font-size:10px;color:#8fa8c8;letter-spacing:3px}
+
+.label{display:flex;align-items:center;gap:10px;font-size:13px;color:#fff;margin-bottom:12px;font-weight:800;letter-spacing:1px}
+.label-icon{width:32px;height:32px;border-radius:50%;background:rgba(0,255,136,.15);border:1.5px solid rgba(0,255,136,.5);display:flex;justify-content:center;align-items:center;color:var(--accent);font-size:13px;box-shadow:0 0 10px rgba(0,255,136,.3)}
+
+.input-box{display:flex;align-items:center;background:rgba(4,12,24,.7);border:1.5px solid rgba(0,255,136,.25);border-radius:12px;padding:15px 16px;gap:12px;transition:.25s}
+.input-box:focus-within{border-color:var(--accent);box-shadow:0 0 16px rgba(0,255,136,.35)}
+.input-box i{color:var(--muted);font-size:16px}
+.input-box input{background:transparent;border:none;color:#fff;font-family:var(--font);font-size:16px;width:100%;outline:none;letter-spacing:2px;font-weight:800}
+.input-box input::placeholder{color:rgba(106,138,174,.5)}
+
+.bug-scroll{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.bug-scroll::-webkit-scrollbar{display:none}
+.bug-card{flex:0 0 155px;background:linear-gradient(180deg,rgba(8,18,36,.9),rgba(4,10,22,.95));border:1.5px solid var(--border);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:.25s;scroll-snap-align:center}
+.bug-card.active{border:2px solid var(--accent);background:linear-gradient(180deg,rgba(0,50,30,.5),rgba(0,20,15,.6));box-shadow:0 0 22px rgba(0,255,136,.5)}
+.bug-ic{width:40px;height:40px;border-radius:50%;background:rgba(0,255,136,.15);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px;border:1.5px solid rgba(0,255,136,.4);transition:.25s}
+.bug-card.active .bug-ic{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+.bug-name{font-size:11px;font-weight:800;text-align:center;color:var(--text);line-height:1.3}
+.bug-id{font-size:9px;color:var(--muted);background:rgba(0,255,136,.1);padding:3px 8px;border-radius:5px;border:1px solid rgba(0,255,136,.2)}
+
+.dots{display:flex;justify-content:center;gap:6px;padding:6px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(106,138,174,.35);cursor:pointer;transition:all .3s;border:none;padding:0}
+.dot.active{width:24px;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 10px rgba(0,255,136,.7)}
+
+.sender-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sender-opt{background:linear-gradient(180deg,rgba(8,18,36,.9),rgba(4,10,22,.95));border:1.5px solid var(--border);border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:.3s;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px}
+.sender-opt.active{background:linear-gradient(180deg,rgba(0,255,136,.3),rgba(0,180,90,.2));border:2px solid var(--accent);box-shadow:0 0 22px rgba(0,255,136,.5)}
+.sender-opt i{font-size:20px;color:var(--muted);margin-bottom:8px}
+.sender-opt.active i{color:#fff}
+.sender-opt .t{font-size:13px;color:#fff;font-weight:800;margin-bottom:4px}
+.sender-opt .s{font-size:10px;color:#8fa8c8}
+
+.btn-send{width:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;border-radius:12px;padding:18px;color:#000;font-family:var(--font);font-size:15px;font-weight:800;letter-spacing:3px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px;box-shadow:0 6px 22px rgba(0,255,136,.5);transition:.3s;text-transform:uppercase}
+.btn-send:active{transform:scale(.98)}
+.btn-send:disabled{opacity:.7;cursor:not-allowed}
+
+.history-item{background:rgba(0,0,0,.4);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.history-item .h-bug{color:var(--accent);font-weight:800;margin-bottom:3px}
+.history-item .h-target{color:#fff;font-weight:800;font-family:monospace}
+.history-item .h-meta{color:var(--muted);font-size:10px;margin-top:3px}
+.history-item .h-status{padding:4px 10px;border-radius:8px;font-size:10px;font-weight:800;background:rgba(0,255,136,.15);color:var(--accent);border:1px solid rgba(0,255,136,.4)}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+
+.nav{position:absolute;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;align-items:center;padding:10px 5px;background:rgba(8,20,38,.95);border-top:2px solid var(--border);backdrop-filter:blur(14px);z-index:20;border-radius:20px 20px 0 0}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:10px;cursor:pointer;flex:1;font-weight:800;position:relative;transition:.3s}
+.nav-item i{font-size:18px}
+.nav-item.active{color:var(--accent)}
+.nav-item.active i{text-shadow:0 0 12px var(--accent);transform:scale(1.12)}
+
+.page{display:none;flex-direction:column;gap:14px}
+.page.active{display:flex;animation:fadeIn .4s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.overlay{position:fixed;inset:0;background:rgba(4,10,20,.85);backdrop-filter:blur(8px);display:none;justify-content:center;align-items:center;z-index:1000;padding:20px}
+.overlay.show{display:flex;animation:fadeIn .3s}
+.modal{background:linear-gradient(180deg,#0d1a2d,#081220);border:2px solid var(--border);border-radius:22px;padding:32px 26px;width:100%;max-width:340px;text-align:center;box-shadow:0 30px 80px rgba(0,255,136,.35);animation:popUp .4s}
+@keyframes popUp{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-icon{width:80px;height:80px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:34px;color:#fff;margin:0 auto 20px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 40px rgba(0,255,136,.5)}
+.modal-icon.warn{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.modal-icon.success{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.modal-icon.error{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.modal h3{font-size:19px;color:#fff;margin-bottom:10px;font-weight:800}
+.modal p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:22px;white-space:pre-line}
+.modal button{width:100%;padding:15px;border:none;border-radius:12px;color:#000;font-family:var(--font);font-size:15px;font-weight:800;letter-spacing:1px;cursor:pointer;background:linear-gradient(180deg,var(--accent),var(--accent2));box-shadow:0 6px 22px rgba(0,255,136,.55)}
+.modal button:active{transform:scale(.98)}
+
+.loader{display:inline-block;width:14px;height:14px;border:2px solid #000;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--accent);color:#000;padding:12px 22px;border-radius:10px;font-size:13px;font-weight:800;opacity:0;transition:.4s;z-index:9999}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="bg"></div>
+  <div class="bg-grid"></div>
+
+  <div class="top">
+    <h1>⚡ CODEXBUG</h1>
+    <div class="status">v1.0 ONLINE</div>
+  </div>
+
+  <div class="main">
+
+    <!-- HOME -->
+    <div id="p-home" class="page active">
+      <div class="hero">
+        <h2>CodexBug</h2>
+        <p>POWERED BY CODEX</p>
+      </div>
+
+      <div class="card">
+        <div class="label"><div class="label-icon"><i class="fa-solid fa-mobile-screen"></i></div><span>NOMOR TARGET</span></div>
+        <div class="input-box">
+          <i class="fa-solid fa-globe"></i>
+          <input type="tel" id="targetInput" placeholder="62xxxxxxxxxx" inputmode="numeric" maxlength="15">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label"><div class="label-icon"><i class="fa-solid fa-bug"></i></div><span>PILIH BUG</span></div>
+        <div class="bug-scroll" id="bugScroll">
+          <div class="bug-card active" onclick="selectBug(this,'DELAY WHATSAPP')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">DELAY WHATSAPP</span><span class="bug-id">id: delay_wa</span></div>
+          <div class="bug-card" onclick="selectBug(this,'CRASH WHATSAPP')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">CRASH WHATSAPP</span><span class="bug-id">id: crash_wa</span></div>
+          <div class="bug-card" onclick="selectBug(this,'FORCE CLOSE')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">FORCE CLOSE</span><span class="bug-id">id: force_close</span></div>
+          <div class="bug-card" onclick="selectBug(this,'FREEZE UI')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">FREEZE UI</span><span class="bug-id">id: freeze_ui</span></div>
+          <div class="bug-card" onclick="selectBug(this,'SPAM MESSAGE')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">SPAM MESSAGE</span><span class="bug-id">id: spam_msg</span></div>
+          <div class="bug-card" onclick="selectBug(this,'LAG HEBAT')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">LAG HEBAT</span><span class="bug-id">id: lag_hebat</span></div>
+          <div class="bug-card" onclick="selectBug(this,'CRASH UI ANDROID')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">CRASH UI ANDROID</span><span class="bug-id">id: crash_android</span></div>
+          <div class="bug-card" onclick="selectBug(this,'CRASH UI IOS')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">CRASH UI IOS</span><span class="bug-id">id: crash_ios</span></div>
+          <div class="bug-card" onclick="selectBug(this,'BLANK SCREEN')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">BLANK SCREEN</span><span class="bug-id">id: blank_screen</span></div>
+          <div class="bug-card" onclick="selectBug(this,'INFINITE LOADING')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">INFINITE LOADING</span><span class="bug-id">id: infinite_load</span></div>
+          <div class="bug-card" onclick="selectBug(this,'KICK USER')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">KICK USER</span><span class="bug-id">id: kick_user</span></div>
+          <div class="bug-card" onclick="selectBug(this,'DARK MODE FORCE')"><div class="bug-ic"><i class="fa-solid fa-bug"></i></div><span class="bug-name">DARK MODE FORCE</span><span class="bug-id">id: dark_force</span></div>
+        </div>
+        <div class="dots" id="bugDots"></div>
+      </div>
+
+      <div class="card">
+        <div class="label"><div class="label-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></div><span>PILIH SENDER</span></div>
+        <div class="sender-grid">
+          <div class="sender-opt active" onclick="selectSender(this,'Pribadi')"><i class="fa-solid fa-user"></i><div class="t">Pribadi</div><div class="s">Private</div></div>
+          <div class="sender-opt" onclick="selectSender(this,'Global')"><i class="fa-solid fa-globe"></i><div class="t">Global</div><div class="s">20 sender</div></div>
+        </div>
+      </div>
+
+      <button class="btn-send" id="btnSendBug" onclick="sendBug()">
+        <i class="fa-solid fa-paper-plane"></i> SEND BUG
+      </button>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="p-history" class="page">
+      <div class="hero" style="padding:10px 0"><h2 style="font-size:24px">History</h2></div>
+      <div id="historyList"></div>
+    </div>
+
+    <!-- ABOUT -->
+    <div id="p-about" class="page">
+      <div class="hero">
+        <h2 style="font-size:32px">CodexBug</h2>
+        <p>POWERED BY CODEX</p>
+      </div>
+      <div class="card">
+        <div class="label"><div class="label-icon"><i class="fa-solid fa-circle-info"></i></div><span>TENTANG</span></div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.7">
+          CodexBug adalah tools simulasi bug untuk keperluan edukasi & prank. Semua fitur hanya simulasi — tidak ada data yang dikirim ke mana-mana.<br><br>
+          Dibuat oleh CODEX. Untuk keperluan hiburan semata.
+        </p>
+      </div>
+      <div class="card">
+        <div class="label"><div class="label-icon"><i class="fa-solid fa-code"></i></div><span>FITUR</span></div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.9">
+          ✅ 12+ jenis bug simulasi<br>
+          ✅ History pengiriman<br>
+          ✅ UI dark hacker mode<br>
+          ✅ Ringan, gak perlu internet<br>
+          ✅ Bisa jadi APK (PWA)
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <div class="nav-item active" onclick="switchPage('home',this)"><i class="fa-solid fa-house"></i><span>Home</span></div>
+    <div class="nav-item" onclick="switchPage('history',this)"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></div>
+    <div class="nav-item" onclick="switchPage('about',this)"><i class="fa-solid fa-circle-info"></i><span>About</span></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlayMsg">
+  <div class="modal">
+    <div class="modal-icon" id="overlayIcon"><i class="fa-solid fa-circle-info"></i></div>
+    <h3 id="overlayTitle">Info</h3>
+    <p id="overlayText">Pesan</p>
+    <button onclick="closeOverlay()">TUTUP</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+const DB={
+  get(k,f){try{return JSON.parse(localStorage.getItem('codexbug_'+k))??f}catch{return f}},
+  set(k,v){try{localStorage.setItem('codexbug_'+k,JSON.stringify(v))}catch{}}
+};
+
+let selectedBug='DELAY WHATSAPP';
+let selectedSender='Pribadi';
+
+function selectBug(el,name){
+  document.querySelectorAll('.bug-scroll .bug-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  selectedBug=name;
+}
+function selectSender(el,name){
+  document.querySelectorAll('.sender-opt').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  selectedSender=name;
+}
+
+// Pagination dots
+(function(){
+  const sc=document.getElementById('bugScroll'),dc=document.getElementById('bugDots');
+  const cs=sc.querySelectorAll('.bug-card');
+  dc.innerHTML='';
+  cs.forEach((c,i)=>{
+    const d=document.createElement('button');
+    d.className='dot'+(i===0?' active':'');
+    d.addEventListener('click',()=>{
+      sc.scrollTo({left:cs[i].offsetLeft-sc.offsetLeft-(sc.clientWidth-cs[i].clientWidth)/2,behavior:'smooth'});
+      setAD(i);
+      cs.forEach(x=>x.classList.remove('active'));
+      cs[i].classList.add('active');
+      selectedBug=cs[i].querySelector('.bug-name').innerText;
+    });
+    dc.appendChild(d);
+  });
+  const ds=dc.querySelectorAll('.dot');
+  function setAD(i){ds.forEach((d,x)=>d.classList.toggle('active',x===i));}
+  cs.forEach((c,i)=>c.addEventListener('click',()=>setAD(i)));
+  let t;
+  sc.addEventListener('scroll',()=>{
+    clearTimeout(t);
+    t=setTimeout(()=>{
+      const center=sc.scrollLeft+sc.clientWidth/2;
+      let ci=0,cd=Infinity;
+      cs.forEach((c,i)=>{
+        const cc=c.offsetLeft-sc.offsetLeft+c.offsetWidth/2;
+        const dd=Math.abs(cc-center);
+        if(dd<cd){cd=dd;ci=i;}
+      });
+      setAD(ci);
+    },80);
+  });
+})();
+
+// Input nomor
+const ti=document.getElementById('targetInput');
+ti.addEventListener('input',()=>{ti.value=ti.value.replace(/\D/g,'');});
+ti.addEventListener('paste',e=>{
+  e.preventDefault();
+  const t=(e.clipboardData||window.clipboardData).getData('text');
+  ti.value=t.replace(/\D/g,'').slice(0,15);
+});
+
+// Send bug
+function sendBug(){
+  const raw=ti.value.replace(/\D/g,'');
+  if(raw.length<8){
+    showOverlay('warn','Nomor Minimal 8 Digit','Nomor target harus minimal 8 digit angka.');
+    ti.focus();
+    return;
+  }
+  const btn=document.getElementById('btnSendBug');
+  const orig=btn.innerHTML;
+  btn.innerHTML='<span class="loader"></span> SENDING...';
+  btn.disabled=true;
+
+  setTimeout(()=>{
+    btn.innerHTML=orig;
+    btn.disabled=false;
+
+    // Simpan history
+    const h=DB.get('history',[]);
+    h.unshift({bug:selectedBug,target:raw,sender:selectedSender,time:Date.now()});
+    if(h.length>50)h.pop();
+    DB.set('history',h);
+    renderHistory();
+
+    showOverlay('success','BUG TERKIRIM!','Bug: '+selectedBug+'\nSender: '+selectedSender+'\nTarget: '+raw);
+    showToast('✓ Bug sent to '+raw);
+    ti.value='';
+  },1500);
+}
+
+function renderHistory(){
+  const h=DB.get('history',[]);
+  const c=document.getElementById('historyList');
+  if(!h.length){
+    c.innerHTML='<div class="empty"><i class="fa-solid fa-inbox" style="font-size:36px;display:block;margin-bottom:10px;opacity:.4"></i>Belum ada riwayat</div>';
+    return;
+  }
+  c.innerHTML=h.map(i=>{
+    const d=new Date(i.time);
+    const t=`${d.getDate()}/${d.getMonth()+1} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+    return `<div class="history-item">
+      <div>
+        <div class="h-bug">${i.bug}</div>
+        <div class="h-target">${i.target}</div>
+        <div class="h-meta">${i.sender} • ${t}</div>
+      </div>
+      <div class="h-status">✓ SENT</div>
+    </div>`;
+  }).join('');
+}
+
+function showOverlay(type,title,text){
+  const i=document.getElementById('overlayIcon'),tl=document.getElementById('overlayTitle'),tx=document.getElementById('overlayText');
+  i.className='modal-icon';
+  if(type==='warn'){i.classList.add('warn');i.innerHTML='<i class="fa-solid fa-triangle-exclamation"></i>';}
+  else if(type==='success'){i.classList.add('success');i.innerHTML='<i class="fa-solid fa-check"></i>';}
+  else if(type==='error'){i.classList.add('error');i.innerHTML='<i class="fa-solid fa-xmark"></i>';}
+  else{i.innerHTML='<i class="fa-solid fa-circle-info"></i>';}
+  tl.textContent=title;
+  tx.textContent=text;
+  document.getElementById('overlayMsg').classList.add('show');
+}
+function closeOverlay(){document.getElementById('overlayMsg').classList.remove('show');}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function switchPage(p,el){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Init
+renderHistory();
+</script>
+</body>
+</html>
